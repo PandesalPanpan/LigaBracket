@@ -1,0 +1,53 @@
+export type TournamentFormat = 'single' | 'double';
+export type TournamentStatus = 'pending' | 'in_progress' | 'completed';
+export type SeedingMode = 'random' | 'manual';
+export type BracketType = 'winners' | 'losers' | 'grand_final';
+export type MatchStatus = 'pending' | 'ready' | 'completed';
+
+export interface Tournament {
+  id: string;
+  name: string;
+  format: TournamentFormat;
+  status: TournamentStatus;
+  teams: string[];
+  seeding: SeedingMode;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+  winner: string | null;
+}
+
+export interface Match {
+  id: string;
+  tournamentId: string;
+  round: number;
+  matchIndex: number;
+  bracketType: BracketType;
+  team1: string | null;
+  team2: string | null;
+  score1: number | null;
+  score2: number | null;
+  winner: string | null;
+  isBye: boolean;
+  status: MatchStatus;
+  nextMatchId: string | null;
+  nextMatchSlot: number | null;
+  loserNextMatchId: string | null;
+  loserNextMatchSlot: number | null;
+}
+
+export interface TournamentWithMatches extends Tournament {
+  matches: Match[];
+}
+
+export interface CreateTournamentInput {
+  name: string;
+  format: TournamentFormat;
+  teams: string[];
+  seeding: SeedingMode;
+}
+
+export interface UpdateScoreInput {
+  score1: number;
+  score2: number;
+}

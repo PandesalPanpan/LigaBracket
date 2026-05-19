@@ -1,0 +1,21 @@
+import { Routes, Route } from 'react-router-dom';
+import Layout from './components/layout/Layout';
+import HomePage from './pages/HomePage';
+import DashboardPage from './pages/DashboardPage';
+import CreatePage from './pages/CreatePage';
+import BracketPage from './pages/BracketPage';
+import HistoryPage from './pages/HistoryPage';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="create" element={<CreatePage />} />
+        <Route path="tournament/:id" element={<BracketPage />} />
+        <Route path="history" element={<HistoryPage />} />
+      </Route>
+    </Routes>
+  );
+}

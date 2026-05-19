@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --paper: #F1EADB;
+  --ink: #14110D;
+  --vermilion: #C8321E;
+}
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: 'Fraunces', Georgia, serif;
+  font-feature-settings: 'ss01', 'ss02', 'liga', 'onum';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Newsprint texture: paper grain + faint horizontal wash */
+  background-color: #F1EADB;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(20, 17, 13, 0.045) 0.5px, transparent 1px),
+    radial-gradient(circle at 78% 62%, rgba(20, 17, 13, 0.035) 0.5px, transparent 1px),
+    radial-gradient(circle at 42% 88%, rgba(20, 17, 13, 0.04) 0.5px, transparent 1px),
+    linear-gradient(180deg, rgba(215, 201, 172, 0.18) 0%, rgba(215, 201, 172, 0) 100%);
+  background-size: 3px 3px, 5px 5px, 7px 7px, 100% 100%;
+}
+
+::selection {
+  background: #C8321E;
+  color: #F1EADB;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Archivo Black', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  .almanac-card {
+    background: #F1EADB;
+    border: 1px solid #14110D;
+    box-shadow: 4px 4px 0 0 #14110D;
+  }
+
+  .almanac-card-hover {
+    background: #F1EADB;
+    border: 1px solid #14110D;
+    box-shadow: 4px 4px 0 0 #14110D;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .almanac-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 #14110D;
+  }
+
+  .double-rule-y {
+    background-image:
+      linear-gradient(#14110D, #14110D),
+      linear-gradient(#14110D, #14110D);
+    background-position: 0 0, 0 100%;
+    background-size: 100% 1px, 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  .triple-rule {
+    background-image:
+      linear-gradient(#14110D, #14110D),
+      linear-gradient(#14110D, #14110D),
+      linear-gradient(#14110D, #14110D);
+    background-position: 0 0, 0 5px, 0 100%;
+    background-size: 100% 2px, 100% 1px, 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  .drop-cap::first-letter {
+    font-family: 'Archivo Black', sans-serif;
+    float: left;
+    font-size: 4.2rem;
+    line-height: 0.85;
+    padding: 0.4rem 0.6rem 0 0;
+    color: #C8321E;
+  }
+
+  .underline-vermilion {
+    text-decoration: underline;
+    text-decoration-color: #C8321E;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+
+  .stamp-badge {
+    border: 3px double #C8321E;
+    color: #C8321E;
+    padding: 0.35rem 0.9rem;
+    font-family: 'Archivo Black', sans-serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    display: inline-block;
+    transform: rotate(-4deg);
+    background: rgba(241, 234, 219, 0.6);
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #6B6256;
+  }
+
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .transition-base {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity, text-decoration-color;
+    transition-timing-function: ease;
+    transition-duration: 180ms;
+  }
+
+  .grain-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 22% 38%, rgba(20, 17, 13, 0.06) 0.5px, transparent 1px),
+      radial-gradient(circle at 68% 72%, rgba(20, 17, 13, 0.05) 0.5px, transparent 1px);
+    background-size: 4px 4px, 6px 6px;
+    opacity: 0.6;
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #E8DFCB; }
+::-webkit-scrollbar-thumb { background: #14110D; border: 2px solid #E8DFCB; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
