@@ -1,0 +1,22 @@
+import express from 'express';
+import cors from 'cors';
+import { initDb } from './db/migrations';
+import tournamentRoutes from './routes/tournaments';
+import matchRoutes from './routes/matches';
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors());
+app.use(express.json());
+
+initDb();
+
+app.use('/api/tournaments', tournamentRoutes);
+app.use('/api/matches', matchRoutes);
+
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
