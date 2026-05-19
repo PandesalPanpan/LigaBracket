@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: prod
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: prod
+    ports:
+      - "3001:3001"
+    volumes:
+      - ligabracket-data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DB_PATH=/app/data/ligabracket.db
+
+volumes:
+  ligabracket-data:
