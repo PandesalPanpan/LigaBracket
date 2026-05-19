@@ -1,0 +1,83 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import Button from '../components/ui/Button';
+import Modal from '../components/ui/Modal';
+import TournamentDetail from '../components/tournament/TournamentDetail';
+import { useTournamentActions } from '../hooks/useTournament';
+
+export default function BracketPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { currentTournament, fetchTournament, deleteTournament, loading, error } = useTournamentActions();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  useEffect(() => {
+    if (id) fetchTournament(id);
+  }, [fetchTournament, id]);
+
+  const winnerBanner = useMemo(() => {
+    if (!currentTournament || currentTournament.status !== 'completed' || !currentTournament.winner) return null;
+    return (
+      <div className="relative border-y-4 border-double border-vermilion bg-paper-dim py-6 px-6 overflow-hidden">
+        <div className="flex items-center justify-between gap-6 flex-wrap">
+          <div>
+            <p className="eyebrow text-vermilion">Champion Crowned</p>
+            <p className="font-display uppercase text-5xl text-ink leading-none mt-2">
+              {currentTournament.winner}
+            </p>
+            <p className="mt-2 font-serif italic text-ink-soft">
+              Filed as final &middot; tournament closed on the books.
+            </p>
+          </div>
+          <div className="stamp-badge animate-stamp text-base">Champion</div>
+        </div>
+      </div>
+    );
+  }, [currentTournament]);
+
+  const handleDelete = async () => {
+    if (!id) return;
+    await deleteTournament(id);
+    navigate('/dashboard');
+  };
+
+  if (!currentTournament && loading) {
+    return <p className="font-mono text-sm uppercase tracking-cap text-ink-mute">Loading bracket...</p>;
+  }
+
+  if (!currentTournament) {
+    return (
+      <div className="almanac-card p-10 text-center">
+        <p className="font-display uppercase text-2xl">Entry Not Found</p>
+        <p className="mt-2 font-serif italic text-ink-soft">{error || 'Tournament not on file.'}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link to="/dashboard" className="font-mono text-[11px] uppercase tracking-cap text-ink hover:text-vermilion transition-base">
+          &larr; Back to Tournaments
+        </Link>
+        <Button variant="danger" size="sm" onClick={() => setConfirmOpen(true)}>
+          Delete Entry
+        </Button>
+      </div>
+
+      {winnerBanner}
+
+      <TournamentDetail tournament={currentTournament} />
+
+      <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} eyebrow="Confirm" title="Delete this Entry?">
+        <p className="font-serif text-ink-soft">
+          This permanently removes the tournament and all its matches from the almanac. The action cannot be undone.
+        </p>
+        <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-ink/30">
+          <Button variant="ghost" onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button variant="danger" onClick={handleDelete}>Delete Forever</Button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
