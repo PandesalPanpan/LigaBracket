@@ -19,6 +19,7 @@ vi.mock('../../lib/api', () => ({
       winner: null,
       matches: [],
     }),
+    listCommentary: vi.fn().mockResolvedValue([]),
   },
 }));
 

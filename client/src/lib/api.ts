@@ -1,4 +1,4 @@
-import type { Tournament, TournamentWithMatches, CreateTournamentInput, UpdateScoreInput } from '../types/tournament';
+import type { Tournament, TournamentWithMatches, CreateTournamentInput, UpdateScoreInput, CommentaryEntry } from '../types/tournament';
 import { getEditToken } from './editTokens';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
@@ -30,6 +30,13 @@ export const api = {
     request<TournamentWithMatches>(`/matches/${matchId}/score`, {
       method: 'PATCH',
       body: JSON.stringify(data),
+      editTokenFor: tournamentId,
+    }),
+  listCommentary: (slug: string) => request<CommentaryEntry[]>(`/commentary/${slug}`),
+  postCommentary: (slug: string, tournamentId: string, body: string, author?: string) =>
+    request<CommentaryEntry>(`/commentary/${slug}`, {
+      method: 'POST',
+      body: JSON.stringify({ body, author }),
       editTokenFor: tournamentId,
     }),
 };

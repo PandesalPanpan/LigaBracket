@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import ShareCard from '../components/tournament/ShareCard';
+import CommentaryComposer from '../components/tournament/CommentaryComposer';
 import TournamentDetail from '../components/tournament/TournamentDetail';
 import { useTournamentActions } from '../hooks/useTournament';
 import { useLiveTournament } from '../hooks/useLiveTournament';
@@ -79,7 +80,10 @@ export default function BracketPage() {
       {winnerBanner}
 
       {currentTournament.slug && (
-        <ShareCard slug={currentTournament.slug} tournamentName={currentTournament.name} />
+        <>
+          <CommentaryComposer slug={currentTournament.slug} tournamentId={currentTournament.id} />
+          <ShareCard slug={currentTournament.slug} tournamentName={currentTournament.name} />
+        </>
       )}
 
       <TournamentDetail tournament={currentTournament} />
