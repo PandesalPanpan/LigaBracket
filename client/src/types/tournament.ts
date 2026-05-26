@@ -11,6 +11,8 @@ export interface Tournament {
   status: TournamentStatus;
   teams: string[];
   seeding: SeedingMode;
+  slug: string;
+  editToken?: string; // present only in creation response and stored client-side
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;

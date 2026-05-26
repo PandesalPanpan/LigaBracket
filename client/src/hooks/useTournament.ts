@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { api } from '../lib/api';
 import { CreateTournamentInput, UpdateScoreInput } from '../types/tournament';
 import { useTournamentStore } from '../store/tournamentStore';
+import { saveEditToken } from '../lib/editTokens';
 
 export function useTournamentActions() {
   const {
@@ -49,6 +50,7 @@ export function useTournamentActions() {
       try {
         setLoading(true);
         const data = await api.createTournament(input);
+        if (data.editToken) saveEditToken(data.id, data.editToken);
         setCurrentTournament(data);
         setError(null);
         return data;
@@ -83,9 +85,10 @@ export function useTournamentActions() {
 
   const updateScore = useCallback(
     async (matchId: string, input: UpdateScoreInput) => {
+      if (!currentTournament) throw new Error('No current tournament');
       try {
         setLoading(true);
-        const data = await api.updateScore(matchId, input);
+        const data = await api.updateScore(matchId, currentTournament.id, input);
         setCurrentTournament(data);
         setError(null);
         return data;
@@ -96,7 +99,7 @@ export function useTournamentActions() {
         setLoading(false);
       }
     },
-    [setCurrentTournament, setError, setLoading]
+    [currentTournament, setCurrentTournament, setError, setLoading]
   );
 
   return {

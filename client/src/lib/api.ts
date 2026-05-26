@@ -1,12 +1,16 @@
 import type { Tournament, TournamentWithMatches, CreateTournamentInput, UpdateScoreInput } from '../types/tournament';
+import { getEditToken } from './editTokens';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+async function request<T>(path: string, options: RequestInit & { editTokenFor?: string } = {}): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (options.editTokenFor) {
+    const tok = getEditToken(options.editTokenFor);
+    if (tok) headers['X-Edit-Token'] = tok;
+  }
+  const { editTokenFor: _e, ...rest } = options;
+  const res = await fetch(`${API_URL}${path}`, { headers, ...rest });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || 'Request failed');
@@ -17,16 +21,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export const api = {
   getTournaments: () => request<Tournament[]>('/tournaments'),
   getTournament: (id: string) => request<TournamentWithMatches>(`/tournaments/${id}`),
+  getTournamentBySlug: (slug: string) => request<TournamentWithMatches>(`/tournaments/by-slug/${slug}`),
   createTournament: (data: CreateTournamentInput) =>
-    request<TournamentWithMatches>('/tournaments', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+    request<TournamentWithMatches>('/tournaments', { method: 'POST', body: JSON.stringify(data) }),
   deleteTournament: (id: string) =>
-    request<{ success: boolean }>(`/tournaments/${id}`, { method: 'DELETE' }),
-  updateScore: (matchId: string, data: UpdateScoreInput) =>
+    request<{ success: boolean }>(`/tournaments/${id}`, { method: 'DELETE', editTokenFor: id }),
+  updateScore: (matchId: string, tournamentId: string, data: UpdateScoreInput) =>
     request<TournamentWithMatches>(`/matches/${matchId}/score`, {
       method: 'PATCH',
       body: JSON.stringify(data),
+      editTokenFor: tournamentId,
     }),
 };
