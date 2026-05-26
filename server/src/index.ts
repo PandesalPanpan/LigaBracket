@@ -4,6 +4,7 @@ import { initDb } from './db/migrations';
 import tournamentRoutes from './routes/tournaments';
 import matchRoutes from './routes/matches';
 import eventsRoutes from './routes/events';
+import commentaryRoutes from './routes/commentary';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -16,6 +17,7 @@ initDb();
 app.use('/api/tournaments', tournamentRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/events', eventsRoutes);
+app.use('/api/commentary', commentaryRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
