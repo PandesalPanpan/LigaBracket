@@ -1,16 +1,28 @@
 import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import { CreateTournamentInput } from '../types';
-import { listTournaments, getTournamentById, createTournament, deleteTournament } from '../models/tournament';
+import { listTournaments, getTournamentById, getTournamentBySlug, createTournament, deleteTournament } from '../models/tournament';
 import { listMatchesByTournament, insertMatches } from '../models/match';
 import { generateSingleElimination, generateDoubleElimination } from '../services/bracketService';
 import { applyAutoByes } from '../services/advancementService';
+import { newSlug, newEditToken } from '../lib/ids';
 
 const router = Router();
 
 router.get('/', (_req, res) => {
   const tournaments = listTournaments();
   res.json(tournaments);
+});
+
+router.get('/by-slug/:slug', (req, res) => {
+  const tournament = getTournamentBySlug(req.params.slug);
+  if (!tournament) {
+    res.status(404).json({ message: 'Tournament not found' });
+    return;
+  }
+  const matches = listMatchesByTournament(tournament.id);
+  const { editToken: _omit, ...publicView } = tournament;
+  res.json({ ...publicView, matches });
 });
 
 router.get('/:id', (req, res) => {
@@ -61,7 +73,8 @@ router.post('/', (req, res) => {
   }
 
   const id = randomUUID();
-  // @ts-expect-error - slug+editToken added in Task 1.5
+  const slug = newSlug();
+  const editToken = newEditToken();
   const tournament = createTournament({
     id,
     name,
@@ -69,6 +82,8 @@ router.post('/', (req, res) => {
     status: 'in_progress',
     teams,
     seeding,
+    slug,
+    editToken,
   });
 
   const matches =
