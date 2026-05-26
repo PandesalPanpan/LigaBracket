@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import Database from 'better-sqlite3';
 import { getDb } from './connection';
+import { newSlug, newEditToken } from '../lib/ids';
 
 export function runMigrations(db?: Database.Database): void {
   const target = db ?? getDb();
@@ -27,6 +28,14 @@ export function runMigrations(db?: Database.Database): void {
   }
 }
 
+export function backfillPublicIdentifiers(db?: Database.Database): void {
+  const target = db ?? getDb();
+  const rows = target.prepare('SELECT id FROM tournaments WHERE slug IS NULL OR edit_token IS NULL').all() as Array<{id:string}>;
+  const upd = target.prepare('UPDATE tournaments SET slug = COALESCE(slug, ?), edit_token = COALESCE(edit_token, ?) WHERE id = ?');
+  for (const r of rows) upd.run(newSlug(), newEditToken(), r.id);
+}
+
 export function initDb(): void {
   runMigrations();
+  backfillPublicIdentifiers();
 }
