@@ -7,6 +7,7 @@ import {
   updateMatchBye,
 } from '../models/match';
 import { getTournamentById, touchTournament, updateTournamentStatus } from '../models/tournament';
+import { eventBus } from './eventBus';
 
 function validateScores(input: UpdateScoreInput): void {
   const { score1, score2 } = input;
@@ -156,5 +157,19 @@ export function submitScore(matchId: string, input: UpdateScoreInput): Tournamen
   checkTournamentCompletion(match.tournamentId);
   touchTournament(match.tournamentId);
 
-  return getTournamentWithMatches(match.tournamentId);
+  const updated = getTournamentWithMatches(match.tournamentId);
+  eventBus.publish(match.tournamentId, {
+    type: 'score',
+    tournamentId: match.tournamentId,
+    matchId: match.id,
+    payload: updated,
+  });
+  if (updated.status === 'completed' && updated.winner) {
+    eventBus.publish(match.tournamentId, {
+      type: 'tournament-complete',
+      tournamentId: match.tournamentId,
+      winner: updated.winner,
+    });
+  }
+  return updated;
 }
