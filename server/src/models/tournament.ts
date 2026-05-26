@@ -8,6 +8,8 @@ interface TournamentRow {
   status: TournamentStatus;
   teams: string;
   seeding: SeedingMode;
+  slug: string | null;
+  edit_token: string | null;
   created_at: string;
   updated_at: string;
   completed_at: string | null;
@@ -22,6 +24,8 @@ function mapTournamentRow(row: TournamentRow): Tournament {
     status: row.status,
     teams: JSON.parse(row.teams),
     seeding: row.seeding,
+    slug: row.slug ?? '',
+    editToken: row.edit_token ?? '',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     completedAt: row.completed_at,
@@ -39,6 +43,11 @@ export function getTournamentById(id: string): Tournament | null {
   return row ? mapTournamentRow(row) : null;
 }
 
+export function getTournamentBySlug(slug: string): Tournament | null {
+  const row = db.prepare('SELECT * FROM tournaments WHERE slug = ?').get(slug) as TournamentRow | undefined;
+  return row ? mapTournamentRow(row) : null;
+}
+
 export function createTournament(params: {
   id: string;
   name: string;
@@ -46,10 +55,12 @@ export function createTournament(params: {
   status: TournamentStatus;
   teams: string[];
   seeding: SeedingMode;
+  slug: string;
+  editToken: string;
 }): Tournament {
   db.prepare(
-    'INSERT INTO tournaments (id, name, format, status, teams, seeding) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(params.id, params.name, params.format, params.status, JSON.stringify(params.teams), params.seeding);
+    'INSERT INTO tournaments (id, name, format, status, teams, seeding, slug, edit_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+  ).run(params.id, params.name, params.format, params.status, JSON.stringify(params.teams), params.seeding, params.slug, params.editToken);
 
   const tournament = getTournamentById(params.id);
   if (!tournament) {

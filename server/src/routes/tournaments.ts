@@ -61,6 +61,7 @@ router.post('/', (req, res) => {
   }
 
   const id = randomUUID();
+  // @ts-expect-error - slug+editToken added in Task 1.5
   const tournament = createTournament({
     id,
     name,

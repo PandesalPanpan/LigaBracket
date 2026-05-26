@@ -11,6 +11,8 @@ export interface Tournament {
   status: TournamentStatus;
   teams: string[];
   seeding: SeedingMode;
+  slug: string;
+  editToken: string;
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
