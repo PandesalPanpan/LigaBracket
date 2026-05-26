@@ -53,3 +53,11 @@ export interface UpdateScoreInput {
   score1: number;
   score2: number;
 }
+
+export interface CommentaryEntry {
+  id: string;
+  tournamentId: string;
+  author: string | null;
+  body: string;
+  createdAt: string;
+}
