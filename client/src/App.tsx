@@ -5,6 +5,7 @@ import DashboardPage from './pages/DashboardPage';
 import CreatePage from './pages/CreatePage';
 import BracketPage from './pages/BracketPage';
 import HistoryPage from './pages/HistoryPage';
+import LivePage from './pages/LivePage';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="tournament/:id" element={<BracketPage />} />
         <Route path="history" element={<HistoryPage />} />
       </Route>
+      <Route path="/live/:slug" element={<LivePage />} />
     </Routes>
   );
 }
