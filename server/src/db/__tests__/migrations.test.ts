@@ -18,4 +18,13 @@ describe('runMigrations', () => {
     runMigrations(db);
     expect(() => runMigrations(db)).not.toThrow();
   });
+
+  it('adds slug and edit_token columns to tournaments', () => {
+    const db = new Database(':memory:');
+    runMigrations(db);
+    const cols = db.prepare("PRAGMA table_info(tournaments)").all() as Array<{name:string}>;
+    const names = cols.map(c => c.name);
+    expect(names).toContain('slug');
+    expect(names).toContain('edit_token');
+  });
 });
