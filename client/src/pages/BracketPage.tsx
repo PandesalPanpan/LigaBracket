@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import ShareCard from '../components/tournament/ShareCard';
 import TournamentDetail from '../components/tournament/TournamentDetail';
 import { useTournamentActions } from '../hooks/useTournament';
+import { useLiveTournament } from '../hooks/useLiveTournament';
+import { useTournamentStore } from '../store/tournamentStore';
 
 export default function BracketPage() {
   const { id } = useParams();
@@ -15,6 +17,14 @@ export default function BracketPage() {
   useEffect(() => {
     if (id) fetchTournament(id);
   }, [fetchTournament, id]);
+
+  const setCurrentTournament = useTournamentStore((s) => s.setCurrentTournament);
+  const onLiveEvent = useCallback((e: any) => {
+    if (e.type === 'score' && e.payload?.id) {
+      setCurrentTournament(e.payload);
+    }
+  }, [setCurrentTournament]);
+  useLiveTournament(currentTournament?.slug, onLiveEvent);
 
   const winnerBanner = useMemo(() => {
     if (!currentTournament || currentTournament.status !== 'completed' || !currentTournament.winner) return null;
