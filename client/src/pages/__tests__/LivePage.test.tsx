@@ -23,7 +23,7 @@ vi.mock('../../lib/api', () => ({
 }));
 
 vi.mock('../../hooks/useLiveTournament', () => ({
-  useLiveTournament: vi.fn(),
+  useLiveTournament: vi.fn(() => {}),
 }));
 
 describe('LivePage', () => {
@@ -35,6 +35,6 @@ describe('LivePage', () => {
         </Routes>
       </MemoryRouter>
     );
-    await waitFor(() => expect(screen.getByText(/Spring Open/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByText(/Spring Open/i).length).toBeGreaterThan(0));
   });
 });

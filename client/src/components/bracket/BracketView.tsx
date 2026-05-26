@@ -10,9 +10,10 @@ import DoubleElimBracket from './DoubleElimBracket';
 
 interface BracketViewProps {
   tournament: TournamentWithMatches;
+  readOnly?: boolean;
 }
 
-export default function BracketView({ tournament }: BracketViewProps) {
+export default function BracketView({ tournament, readOnly = false }: BracketViewProps) {
   const { updateScore, loading } = useTournamentActions();
   const bracketRef = useRef<HTMLDivElement>(null);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
@@ -23,7 +24,7 @@ export default function BracketView({ tournament }: BracketViewProps) {
   const tournamentMatches = useMemo(() => tournament.matches, [tournament.matches]);
 
   const handleMatchSelect = (match: Match) => {
-    if (match.status !== 'ready') return;
+    if (readOnly || match.status !== 'ready') return;
     setSelectedMatch(match);
     setScore1('');
     setScore2('');
@@ -58,9 +59,11 @@ export default function BracketView({ tournament }: BracketViewProps) {
         <BracketExportControls targetRef={bracketRef} filename={tournament.name} />
       </div>
 
-      <p className="mt-4 font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">
-        Tap any match marked <span className="text-vermilion">&#9656; READY</span> to record the score.
-      </p>
+      {!readOnly ? (
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">
+          Tap any match marked <span className="text-vermilion">&#9656; READY</span> to record the score.
+        </p>
+      ) : null}
 
       <div className="mt-5 overflow-x-auto">
         <div
@@ -80,59 +83,61 @@ export default function BracketView({ tournament }: BracketViewProps) {
         </div>
       </div>
 
-      <Modal
-        isOpen={!!selectedMatch}
-        onClose={() => setSelectedMatch(null)}
-        eyebrow="Match Report"
-        title="Record the Score"
-      >
-        {selectedMatch ? (
-          <div className="space-y-5">
-            <div className="border border-ink">
-              <div className="flex items-center justify-between border-b border-ink/40 px-4 py-3">
-                <span className="font-display uppercase text-lg">{selectedMatch.team1}</span>
-                <span className="font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">Side A</span>
+      {!readOnly ? (
+        <Modal
+          isOpen={!!selectedMatch}
+          onClose={() => setSelectedMatch(null)}
+          eyebrow="Match Report"
+          title="Record the Score"
+        >
+          {selectedMatch ? (
+            <div className="space-y-5">
+              <div className="border border-ink">
+                <div className="flex items-center justify-between border-b border-ink/40 px-4 py-3">
+                  <span className="font-display uppercase text-lg">{selectedMatch.team1}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">Side A</span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <span className="font-display uppercase text-lg">{selectedMatch.team2}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">Side B</span>
+                </div>
               </div>
-              <div className="flex items-center justify-between px-4 py-3">
-                <span className="font-display uppercase text-lg">{selectedMatch.team2}</span>
-                <span className="font-mono text-[10px] uppercase tracking-wider2 text-ink-mute">Side B</span>
+
+              {error ? (
+                <div className="border border-vermilion bg-paper px-3 py-2 font-mono text-xs uppercase tracking-cap text-vermilion">
+                  {error}
+                </div>
+              ) : null}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Score — Side A"
+                  type="number"
+                  min={0}
+                  value={score1}
+                  onChange={(e) => setScore1(e.target.value)}
+                  placeholder="0"
+                />
+                <Input
+                  label="Score — Side B"
+                  type="number"
+                  min={0}
+                  value={score2}
+                  onChange={(e) => setScore2(e.target.value)}
+                  placeholder="0"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-ink/30">
+                <Button variant="ghost" onClick={() => setSelectedMatch(null)}>Cancel</Button>
+                <Button variant="secondary" onClick={handleSubmitScore} disabled={loading}>
+                  {loading ? 'Filing...' : 'File Result'}
+                </Button>
               </div>
             </div>
-
-            {error ? (
-              <div className="border border-vermilion bg-paper px-3 py-2 font-mono text-xs uppercase tracking-cap text-vermilion">
-                {error}
-              </div>
-            ) : null}
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label="Score — Side A"
-                type="number"
-                min={0}
-                value={score1}
-                onChange={(e) => setScore1(e.target.value)}
-                placeholder="0"
-              />
-              <Input
-                label="Score — Side B"
-                type="number"
-                min={0}
-                value={score2}
-                onChange={(e) => setScore2(e.target.value)}
-                placeholder="0"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-ink/30">
-              <Button variant="ghost" onClick={() => setSelectedMatch(null)}>Cancel</Button>
-              <Button variant="secondary" onClick={handleSubmitScore} disabled={loading}>
-                {loading ? 'Filing...' : 'File Result'}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
+          ) : null}
+        </Modal>
+      ) : null}
     </section>
   );
 }

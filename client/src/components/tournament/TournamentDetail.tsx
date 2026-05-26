@@ -3,6 +3,7 @@ import BracketView from '../bracket/BracketView';
 
 interface TournamentDetailProps {
   tournament: TournamentWithMatches;
+  readOnly?: boolean;
 }
 
 const formatLabel: Record<TournamentWithMatches['format'], string> = {
@@ -16,7 +17,7 @@ const statusLabel: Record<TournamentWithMatches['status'], string> = {
   completed: 'Final',
 };
 
-export default function TournamentDetail({ tournament }: TournamentDetailProps) {
+export default function TournamentDetail({ tournament, readOnly = false }: TournamentDetailProps) {
   const totalMatches = tournament.matches.length;
   const playedMatches = tournament.matches.filter((m) => m.status === 'completed').length;
 
@@ -48,7 +49,7 @@ export default function TournamentDetail({ tournament }: TournamentDetailProps) 
         </div>
       </header>
 
-      <BracketView tournament={tournament} />
+      <BracketView tournament={tournament} readOnly={readOnly} />
     </div>
   );
 }
