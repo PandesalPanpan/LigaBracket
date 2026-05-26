@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { submitScore } from '../services/advancementService';
 import { UpdateScoreInput } from '../types';
+import { requireEditTokenForMatch } from '../middleware/requireEditToken';
 
 const router = Router();
 
-router.patch('/:id/score', (req, res) => {
+router.patch('/:id/score', requireEditTokenForMatch, (req, res) => {
   try {
     const result = submitScore(req.params.id, req.body as UpdateScoreInput);
     res.json(result);
