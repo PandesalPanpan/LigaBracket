@@ -36,6 +36,8 @@ export interface Match {
   nextMatchSlot: number | null;
   loserNextMatchId: string | null;
   loserNextMatchSlot: number | null;
+  court: string | null;
+  scheduledAt: string | null;
 }
 
 export interface TournamentWithMatches extends Tournament {

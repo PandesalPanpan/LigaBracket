@@ -18,6 +18,8 @@ interface MatchRow {
   next_match_slot: number | null;
   loser_next_match_id: string | null;
   loser_next_match_slot: number | null;
+  court: string | null;
+  scheduled_at: string | null;
 }
 
 export interface MatchSeed {
@@ -56,6 +58,8 @@ function mapMatchRow(row: MatchRow): Match {
     nextMatchSlot: row.next_match_slot,
     loserNextMatchId: row.loser_next_match_id,
     loserNextMatchSlot: row.loser_next_match_slot,
+    court: row.court,
+    scheduledAt: row.scheduled_at,
   };
 }
 
@@ -156,4 +160,9 @@ export function updateMatchBye(params: { id: string; winner: string }): void {
 
 export function updateMatchStatus(params: { id: string; status: MatchStatus }): void {
   db.prepare('UPDATE matches SET status = ? WHERE id = ?').run(params.status, params.id);
+}
+
+export function updateMatchSchedule(params: { id: string; court: string | null; scheduledAt: string | null }): void {
+  db.prepare('UPDATE matches SET court = ?, scheduled_at = ? WHERE id = ?')
+    .run(params.court, params.scheduledAt, params.id);
 }
