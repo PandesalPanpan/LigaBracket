@@ -38,6 +38,21 @@ export default function LivePage() {
   }, []);
   useLiveTournament(tournament?.slug, onEvent);
 
+  useEffect(() => {
+    if (!tournament) return;
+    document.title = `${tournament.name} · LigaBracket`;
+    const url = `${window.location.origin}/og/${tournament.slug}.svg`;
+    const setMeta = (prop: string, content: string) => {
+      let el = document.querySelector(`meta[property="${prop}"]`);
+      if (!el) { el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+      el.setAttribute('content', content);
+    };
+    setMeta('og:title', tournament.name);
+    setMeta('og:description', `${tournament.teams.length} entries · ${tournament.status === 'in_progress' ? 'Live now on LigaBracket' : 'On LigaBracket'}`);
+    setMeta('og:image', url);
+    setMeta('og:type', 'website');
+  }, [tournament]);
+
   if (error) return <div className="font-serif italic text-ink-soft p-10">{error}</div>;
   if (!tournament) return <p className="font-mono text-sm uppercase tracking-widest text-ink-mute p-10">Pulling wire…</p>;
 
@@ -64,6 +79,19 @@ export default function LivePage() {
         </div>
       </div>
       <LiveTicker tournament={tournament} />
+      {tournament.slug && (
+        <section className="border-2 border-ink bg-paper-dim p-5 flex flex-col gap-3 max-w-2xl" aria-label="Share">
+          <p className="eyebrow text-vermilion">Syndicate</p>
+          <details>
+            <summary className="font-mono text-[11px] uppercase tracking-cap text-ink cursor-pointer">Embed snippet</summary>
+            <pre className="mt-2 font-mono text-xs bg-paper border border-ink/30 p-3 overflow-x-auto">{`<iframe src="${window.location.origin}/embed/${tournament.slug}" width="100%" height="600" frameborder="0"></iframe>`}</pre>
+          </details>
+          <details>
+            <summary className="font-mono text-[11px] uppercase tracking-cap text-ink cursor-pointer">Social preview</summary>
+            <img src={`/og/${tournament.slug}.svg`} alt="OG preview" className="mt-2 border border-ink/30 max-w-md" />
+          </details>
+        </section>
+      )}
     </div>
   );
 }

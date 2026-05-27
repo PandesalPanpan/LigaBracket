@@ -7,6 +7,7 @@ import BracketPage from './pages/BracketPage';
 import HistoryPage from './pages/HistoryPage';
 import LivePage from './pages/LivePage';
 import PredictPage from './pages/PredictPage';
+import EmbedPage from './pages/EmbedPage';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
       </Route>
       <Route path="/live/:slug" element={<LivePage />} />
       <Route path="/live/:slug/predict" element={<PredictPage />} />
+      <Route path="/embed/:slug" element={<EmbedPage />} />
     </Routes>
   );
 }
