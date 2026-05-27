@@ -4,6 +4,7 @@ import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import ShareCard from '../components/tournament/ShareCard';
 import CommentaryComposer from '../components/tournament/CommentaryComposer';
+import ScheduleEditor from '../components/tournament/ScheduleEditor';
 import TournamentDetail from '../components/tournament/TournamentDetail';
 import { useTournamentActions } from '../hooks/useTournament';
 import { useLiveTournament } from '../hooks/useLiveTournament';
@@ -24,6 +25,25 @@ export default function BracketPage() {
     if (e.type === 'score' && e.payload?.id) {
       setCurrentTournament(e.payload);
     }
+    if (e.type === 'match-scheduled' && e.payload?.id) {
+      const updated = e.payload;
+      const current = useTournamentStore.getState().currentTournament;
+      if (current) {
+        setCurrentTournament({
+          ...current,
+          matches: current.matches.map(m => m.id === updated.id ? updated : m),
+        });
+      }
+    }
+  }, [setCurrentTournament]);
+
+  const applyMatchUpdate = useCallback((updated: any) => {
+    const current = useTournamentStore.getState().currentTournament;
+    if (!current) return;
+    setCurrentTournament({
+      ...current,
+      matches: current.matches.map(m => m.id === updated.id ? updated : m),
+    });
   }, [setCurrentTournament]);
   useLiveTournament(currentTournament?.slug, onLiveEvent);
 
@@ -84,6 +104,22 @@ export default function BracketPage() {
           <CommentaryComposer slug={currentTournament.slug} tournamentId={currentTournament.id} />
           <ShareCard slug={currentTournament.slug} tournamentName={currentTournament.name} />
         </>
+      )}
+
+      {currentTournament.matches.some(m => m.status === 'ready') && (
+        <section className="almanac-card p-4 md:p-6">
+          <p className="eyebrow text-vermilion mb-3">Schedule On-Deck Matches</p>
+          <div className="flex flex-col gap-3">
+            {currentTournament.matches.filter(m => m.status === 'ready').map(m => (
+              <div key={m.id} className="flex flex-col md:flex-row md:items-end gap-3">
+                <p className="font-mono text-xs uppercase tracking-cap text-ink-mute md:min-w-[180px]">
+                  R{m.round} · {m.team1 ?? '—'} vs {m.team2 ?? '—'}
+                </p>
+                <ScheduleEditor match={m} tournamentId={currentTournament.id} onUpdated={applyMatchUpdate} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       <TournamentDetail tournament={currentTournament} />

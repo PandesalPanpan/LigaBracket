@@ -7,7 +7,7 @@ const completed = {
   id:'m1', tournamentId:'t', round:1, matchIndex:0, bracketType:'winners' as const,
   team1:'A', team2:'B', score1:21, score2:18, winner:'A', isBye:false,
   status:'completed' as const, nextMatchId:null, nextMatchSlot:null,
-  loserNextMatchId:null, loserNextMatchSlot:null,
+  loserNextMatchId:null, loserNextMatchSlot:null, court:null, scheduledAt:null,
 };
 
 describe('LiveTicker', () => {

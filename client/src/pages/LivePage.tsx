@@ -23,6 +23,13 @@ export default function LivePage() {
   const onEvent = useCallback((e: any) => {
     if (e.type === 'score' && e.payload?.id) setTournament(e.payload);
     if (e.type === 'commentary' && e.payload) setLiveCommentary(e.payload as CommentaryEntry);
+    if (e.type === 'match-scheduled' && e.payload) {
+      const updatedMatch = e.payload as any;
+      setTournament(prev => prev ? ({
+        ...prev,
+        matches: prev.matches.map(m => m.id === updatedMatch.id ? updatedMatch : m),
+      }) : prev);
+    }
   }, []);
   useLiveTournament(tournament?.slug, onEvent);
 

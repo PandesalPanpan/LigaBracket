@@ -12,6 +12,13 @@ function MatchCard({ match }: { match: Match }) {
         <span>{match.team2 ?? '—'}</span>
         <span className="font-mono text-ink-mute">{match.score2 ?? ''}</span>
       </div>
+      {(match.court || match.scheduledAt) && (
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-vermilion">
+          {match.court ?? ''}
+          {match.court && match.scheduledAt ? ' · ' : ''}
+          {match.scheduledAt ? new Date(match.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+        </p>
+      )}
     </article>
   );
 }

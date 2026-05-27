@@ -7,7 +7,7 @@ const baseMatch = (id: string, p: Partial<Match> = {}): Match => ({
   id, tournamentId:'t', round:1, matchIndex:0, bracketType:'winners',
   team1:'A', team2:'B', score1:null, score2:null, winner:null,
   isBye:false, status:'ready', nextMatchId:null, nextMatchSlot:null,
-  loserNextMatchId:null, loserNextMatchSlot:null, ...p,
+  loserNextMatchId:null, loserNextMatchSlot:null, court:null, scheduledAt:null, ...p,
 });
 
 describe('NowPlayingStrip', () => {
@@ -32,5 +32,16 @@ describe('NowPlayingStrip', () => {
     };
     render(<NowPlayingStrip tournament={t} />);
     expect(screen.getByText(/no matches on deck/i)).toBeInTheDocument();
+  });
+
+  it('shows court and scheduled time when set', () => {
+    const t: TournamentWithMatches = {
+      id:'t', name:'X', slug:'s', status:'in_progress', format:'single',
+      seeding:'random', teams:['A','B'], createdAt:'', updatedAt:'',
+      completedAt:null, winner:null,
+      matches: [baseMatch('m1', { team1:'A', team2:'B', court:'Court 2', scheduledAt: '2026-05-26T15:00:00Z' })],
+    };
+    render(<NowPlayingStrip tournament={t} />);
+    expect(screen.getByText(/Court 2/)).toBeInTheDocument();
   });
 });
