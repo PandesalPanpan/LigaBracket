@@ -45,4 +45,8 @@ export const api = {
       body: JSON.stringify(data),
       editTokenFor: tournamentId,
     }),
+  submitPrediction: (slug: string, body: { viewerToken: string; displayName: string; picks: Record<string, unknown> }) =>
+    request<unknown>(`/predictions/${slug}`, { method: 'POST', body: JSON.stringify(body) }),
+  getLeaderboard: (slug: string) =>
+    request<Array<{ displayName: string; viewerToken: string; points: number; correct: number }>>(`/predictions/${slug}/leaderboard`),
 };

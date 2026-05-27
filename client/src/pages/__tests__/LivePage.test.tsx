@@ -20,6 +20,7 @@ vi.mock('../../lib/api', () => ({
       matches: [],
     }),
     listCommentary: vi.fn().mockResolvedValue([]),
+    getLeaderboard: vi.fn().mockResolvedValue([]),
   },
 }));
 
