@@ -1,5 +1,5 @@
 # --- Dev ---
-FROM node:20-alpine AS dev
+FROM node:22-alpine AS dev
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json* ./
@@ -9,7 +9,7 @@ EXPOSE 3001
 CMD ["npx", "tsx", "watch", "src/index.ts"]
 
 # --- Build ---
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json* ./
@@ -18,7 +18,7 @@ COPY . .
 RUN npx tsc
 
 # --- Prod ---
-FROM node:20-alpine AS prod
+FROM node:22-alpine AS prod
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json* ./
