@@ -7,7 +7,9 @@ import {
   updateMatchBye,
 } from '../models/match';
 import { getTournamentById, touchTournament, updateTournamentStatus } from '../models/tournament';
+import { listPredictions } from '../models/prediction';
 import { eventBus } from './eventBus';
+import { computeLeaderboard } from './predictionScoring';
 
 function validateScores(input: UpdateScoreInput): void {
   const { score1, score2 } = input;
@@ -171,5 +173,12 @@ export function submitScore(matchId: string, input: UpdateScoreInput): Tournamen
       winner: updated.winner,
     });
   }
+  const preds = listPredictions(match.tournamentId);
+  const board = computeLeaderboard(updated.matches, preds, updated.winner);
+  eventBus.publish(match.tournamentId, {
+    type: 'leaderboard',
+    tournamentId: match.tournamentId,
+    payload: board,
+  });
   return updated;
 }
