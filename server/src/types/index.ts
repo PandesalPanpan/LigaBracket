@@ -56,6 +56,21 @@ export interface UpdateScoreInput {
   score2: number;
 }
 
+export interface PredictionPicks {
+  champion?: string;
+  matchWinners?: Record<string, string>;
+}
+
+export interface Prediction {
+  id: string;
+  tournamentId: string;
+  viewerToken: string;
+  displayName: string;
+  picks: PredictionPicks;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CommentaryEntry {
   id: string;
   tournamentId: string;
