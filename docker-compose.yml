@@ -7,10 +7,8 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./client/src:/app/src
-      - ./client/index.html:/app/index.html
-      - ./client/vite.config.ts:/app/vite.config.ts
-      - ./client/tailwind.config.ts:/app/tailwind.config.ts
+      - ./client:/app
+      - /app/node_modules
     environment:
       - VITE_API_URL=http://localhost:3001/api
     depends_on:
